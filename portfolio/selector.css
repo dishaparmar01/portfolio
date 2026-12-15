@@ -1,0 +1,1 @@
+body{background:#080e19;color:#eaf0f6;font-family:system-ui} .custom-cursor,.custom-cursor__ring{position:fixed;pointer-events:none;border-radius:50%;z-index:9999}.custom-cursor{width:6px;height:6px;background:#78f0d0}.custom-cursor__ring{width:32px;height:32px;border:1px solid #78f0d0}
