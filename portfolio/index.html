@@ -616,16 +616,25 @@
   <div class="bc-cursor-ring" aria-hidden="true"></div>
 
   <div class="version-dock" id="version-dock">
-    <div class="version-dock__panel" id="version-panel" hidden aria-label="Choose portfolio version">
-      <p class="version-dock__eyebrow">EXPLORE MY PORTFOLIO</p>
-      <a href="v1/"><span>V1</span><strong>Original</strong><small>Classic portfolio</small></a>
-      <a href="v2/"><span>V2</span><strong>Editorial</strong><small>Typography-led</small></a>
-      <a href="v3/"><span>V3</span><strong>Lab</strong><small>Bold & experimental</small></a>
-      <a href="v4/"><span>V4</span><strong>Immersive</strong><small>Dark experience</small></a>
-    </div>
+    <section class="version-laptop" id="version-panel" aria-label="Choose a portfolio version" aria-hidden="true" inert>
+      <div class="laptop-lid"><div class="laptop-camera"></div>
+        <div class="laptop-screen">
+          <div class="laptop-screen__top"><span>DISHA PARMAR</span><span>PORTFOLIO / 01—04</span></div>
+          <p class="laptop-screen__eyebrow">CHOOSE YOUR EXPERIENCE</p>
+          <div class="version-grid">
+            <a class="version-choice version-choice--one" href="v1/"><span>V1</span><strong>Original</strong><small>Image-led portfolio</small></a>
+            <a class="version-choice version-choice--two" href="v2/"><span>V2</span><strong>Editorial</strong><small>Typography & story</small></a>
+            <a class="version-choice version-choice--three" href="v3/"><span>V3</span><strong>Experimental</strong><small>Bold developer style</small></a>
+            <a class="version-choice version-choice--four" href="v4/"><span>V4</span><strong>Immersive</strong><small>Modern dark portfolio</small></a>
+          </div>
+          <p class="laptop-screen__hint">SELECT A VERSION TO EXPLORE ↗</p>
+        </div>
+      </div>
+      <div class="laptop-hinge"></div><div class="laptop-base"><span></span></div>
+    </section>
     <button class="version-dock__button" id="version-toggle" type="button" aria-expanded="false" aria-controls="version-panel" aria-label="Open portfolio version selector">
-      <span class="mini-laptop" aria-hidden="true"><span class="mini-laptop__screen"></span><span class="mini-laptop__base"></span></span>
-      <span class="version-dock__caption">VERSIONS</span>
+      <span class="laptop-icon" aria-hidden="true"><span class="laptop-icon__lid"></span><span class="laptop-icon__base"></span></span>
+      <span class="version-dock__caption">EXPLORE VERSIONS</span>
     </button>
   </div>
 
