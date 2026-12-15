@@ -339,7 +339,17 @@ ul { list-style: none; }
 }
 
 .section__header {
-  display: none; /* hidden on desktop — nav serves as context */
+  display: block;
+  margin-bottom: 1.25rem;
+}
+
+.section__label {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
 }
 
 .section__body {
