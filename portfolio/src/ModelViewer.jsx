@@ -1,6 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
+import ParticleLoader from './ParticleLoader.jsx'
 
 const MODEL_URL = `${import.meta.env.BASE_URL}assets/disha-crossed-arms.glb`
+let modelBufferPromise
+
+function loadModelBuffer() {
+  if (!modelBufferPromise) {
+    modelBufferPromise = fetch(MODEL_URL)
+      .then(response => {
+        if (!response.ok) throw new Error(`Model request failed (${response.status}).`)
+        return response.arrayBuffer()
+      })
+      .catch(error => {
+        modelBufferPromise = undefined
+        throw error
+      })
+  }
+  return modelBufferPromise
+}
 
 function disposeScene(root) {
   root.traverse(object => {
@@ -19,7 +36,15 @@ function disposeScene(root) {
 
 function ModelViewer() {
   const canvasRef = useRef(null)
-  const [status, setStatus] = useState('Loading 3D model...')
+  const [phase, setPhase] = useState('loading')
+  const [status, setStatus] = useState('')
+  const [showParticles, setShowParticles] = useState(true)
+
+  useEffect(() => {
+    if (phase === 'loading') return undefined
+    const timeout = window.setTimeout(() => setShowParticles(false), 650)
+    return () => window.clearTimeout(timeout)
+  }, [phase])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -37,7 +62,10 @@ function ModelViewer() {
 
     const reportError = (error, message) => {
       console.error(message, error)
-      if (!cancelled) setStatus(message)
+      if (!cancelled) {
+        setStatus(message)
+        setPhase('error')
+      }
     }
 
     const onPointerDown = event => {
@@ -75,15 +103,9 @@ function ModelViewer() {
     canvas.addEventListener('keydown', onKeyDown)
 
     const initialize = async () => {
-      const [THREE, { GLTFLoader }] = await Promise.all([
-        import('three'),
-        import('three/addons/loaders/GLTFLoader.js'),
-      ])
-      if (cancelled) return
-
+      let context
       try {
-        renderer = new THREE.WebGLRenderer({
-          canvas,
+        context = canvas.getContext('webgl2', {
           alpha: true,
           antialias: true,
           powerPreference: 'low-power',
@@ -93,20 +115,58 @@ function ModelViewer() {
         return
       }
 
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5))
-      renderer.outputColorSpace = THREE.SRGBColorSpace
-      renderer.toneMapping = THREE.ACESFilmicToneMapping
+      if (!context) {
+        reportError(new Error('WebGL 2 is unavailable.'), '3D preview is unavailable in this browser.')
+        return
+      }
+
+      const [runtime, modelBuffer] = await Promise.all([
+        import('./threeRuntime.js'),
+        loadModelBuffer(),
+      ])
+      if (cancelled) return
+      const {
+        ACESFilmicToneMapping,
+        Box3,
+        DirectionalLight,
+        GLTFLoader,
+        HemisphereLight,
+        MeshoptDecoder,
+        PerspectiveCamera,
+        Scene,
+        SRGBColorSpace,
+        Vector3,
+        WebGLRenderer,
+      } = runtime
+
+      try {
+        renderer = new WebGLRenderer({
+          canvas,
+          context,
+          alpha: true,
+          antialias: true,
+          powerPreference: 'low-power',
+        })
+      } catch (error) {
+        reportError(error, '3D preview is unavailable in this browser.')
+        return
+      }
+
+      const isSmallScreen = window.matchMedia('(max-width: 800px)').matches
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isSmallScreen ? 1.25 : 1.5))
+      renderer.outputColorSpace = SRGBColorSpace
+      renderer.toneMapping = ACESFilmicToneMapping
       renderer.toneMappingExposure = 1.05
 
-      scene = new THREE.Scene()
-      camera = new THREE.PerspectiveCamera(32, 1, 0.1, 20)
+      scene = new Scene()
+      camera = new PerspectiveCamera(32, 1, 0.1, 20)
       camera.position.set(0, 0.02, 2.5)
 
-      scene.add(new THREE.HemisphereLight(0xe8edff, 0x34394b, 1.8))
-      const keyLight = new THREE.DirectionalLight(0xffffff, 2.4)
+      scene.add(new HemisphereLight(0xe8edff, 0x34394b, 1.8))
+      const keyLight = new DirectionalLight(0xffffff, 2.4)
       keyLight.position.set(-1.5, 2.5, 3)
       scene.add(keyLight)
-      const rimLight = new THREE.DirectionalLight(0xb9c9ff, 1.1)
+      const rimLight = new DirectionalLight(0xb9c9ff, 1.1)
       rimLight.position.set(1.5, 1.2, -2)
       scene.add(rimLight)
 
@@ -125,21 +185,23 @@ function ModelViewer() {
       resize()
 
       const loader = new GLTFLoader()
-      loader.load(
-        MODEL_URL,
+      loader.setMeshoptDecoder(MeshoptDecoder)
+      loader.parse(
+        modelBuffer,
+        new URL('.', new URL(MODEL_URL, document.baseURI)).href,
         gltf => {
           if (cancelled) {
             disposeScene(gltf.scene)
             return
           }
           model = gltf.scene
-          const bounds = new THREE.Box3().setFromObject(model)
-          model.position.sub(bounds.getCenter(new THREE.Vector3()))
+          const bounds = new Box3().setFromObject(model)
+          model.position.sub(bounds.getCenter(new Vector3()))
           scene.add(model)
-          setStatus('')
           render()
+          setStatus('')
+          setPhase('ready')
         },
-        undefined,
         error => reportError(error, 'Unable to load the 3D model.'),
       )
     }
@@ -160,13 +222,23 @@ function ModelViewer() {
   }, [])
 
   return (
-    <div className="model-viewer">
+    <div className={`model-viewer${phase === 'ready' ? ' model-viewer--ready' : ''}`}>
       <canvas
         ref={canvasRef}
+        className="model-canvas"
         aria-label="3D model in a crossed-arm standing pose. Drag horizontally, or focus and use the left and right arrow keys, to rotate."
+        aria-busy={phase === 'loading'}
         tabIndex={0}
       />
-      {status && <span className="model-status" role="status">{status}</span>}
+      {showParticles && (
+        <div className={`model-particle-loader${phase === 'loading' ? '' : ' model-particle-loader--fading'}`} aria-hidden="true">
+          <ParticleLoader />
+        </div>
+      )}
+      <span className="model-live-region" role="status" aria-live="polite">
+        {phase === 'loading' ? 'Loading the 3D character preview.' : ''}
+      </span>
+      {phase === 'error' && <span className="model-status" role="status">{status}</span>}
     </div>
   )
 }
