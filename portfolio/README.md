@@ -1,15 +1,46 @@
-# Portfolio source
+# Disha Parmar | AI & Machine Learning Portfolio
 
-This folder contains the HTML, CSS, JavaScript, project images, and certificate files for Disha Parmar's portfolio website.
+A responsive React portfolio with a distinct cinematic hero, the supplied crossed-arm 3D model, a separate introduction with Disha's original portrait, and dedicated experience, project, skills, education, certification, and contact sections.
 
-For the project overview, structure, local run instructions, and GitHub Pages deployment guidance, see the [repository README](../README.md).
+## Stack
+
+- React 19 and Vite
+- Framer Motion for restrained section and entrance transitions
+- Three.js for the supplied GLB model in the hero
+- CSS for responsive layouts and project illustrations
+
+The GLB loads on demand, supports pointer/touch and keyboard rotation, caps its pixel ratio, and does not run a continuous animation loop. The project visuals without supplied screenshots are explicitly labeled as illustrations; Boston's model-comparison image is an actual project output.
 
 ## Run locally
 
-From this directory, run:
+From this directory in PowerShell:
 
-```bash
-python -m http.server 8000
+```powershell
+npm.cmd ci
+npm.cmd run dev
 ```
 
-Then open [http://localhost:8000](http://localhost:8000).
+Open the local address printed by Vite (normally `http://localhost:5173`).
+
+## Production build
+
+```powershell
+npm.cmd run build
+npm.cmd run preview
+```
+
+The production files are written to `dist/`. Local builds use the root path; the GitHub Actions build uses `/portfolio/` for the project Pages URL.
+
+## GitHub Pages deployment
+
+The repository's Pages workflow builds the Vite app from its `portfolio/` directory and publishes only `portfolio/dist/`. A push to `main` triggers the workflow. The app and its public assets use Vite's base URL so the GLB, portrait, certificate previews, PDFs, and favicon resolve from the project-site path.
+
+## Content and assets
+
+- `src/App.jsx` — page sections, verified portfolio content, navigation, periodic-table skills, and project visuals.
+- `src/ModelViewer.jsx` — interactive Three.js GLB viewer.
+- `src/styles.css` — responsive visual system and reduced-motion behavior.
+- `public/assets/` — supplied model, original portrait copy, and actual Boston project plot.
+- `public/certificates/` — certificate PDFs and previews.
+
+No environment variables are required. The provided resume and reference files remain in place and are not modified by the site.
