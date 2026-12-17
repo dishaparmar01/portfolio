@@ -41,10 +41,15 @@ function ModelViewer() {
   const [showParticles, setShowParticles] = useState(true)
 
   useEffect(() => {
-    if (phase === 'loading') return undefined
-    const timeout = window.setTimeout(() => setShowParticles(false), 650)
-    return () => window.clearTimeout(timeout)
+    if (phase === 'loading' || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
+    setShowParticles(false)
+    return undefined
   }, [phase])
+
+  const finishParticleTransition = event => {
+    if (event.target !== event.currentTarget || event.propertyName !== 'opacity') return
+    setShowParticles(false)
+  }
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -231,8 +236,12 @@ function ModelViewer() {
         tabIndex={0}
       />
       {showParticles && (
-        <div className={`model-particle-loader${phase === 'loading' ? '' : ' model-particle-loader--fading'}`} aria-hidden="true">
-          <ParticleLoader />
+        <div
+          className={`model-particle-loader${phase === 'loading' ? '' : ' model-particle-loader--fading'}`}
+          aria-hidden="true"
+          onTransitionEnd={finishParticleTransition}
+        >
+          <ParticleLoader active={phase === 'loading'} />
         </div>
       )}
       <span className="model-live-region" role="status" aria-live="polite">

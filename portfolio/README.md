@@ -9,7 +9,7 @@ A responsive React portfolio with a distinct cinematic hero, the supplied crosse
 - Three.js for the supplied GLB model in the hero
 - CSS for responsive layouts and project illustrations
 
-The GLB loads on demand, supports pointer/touch and keyboard rotation, caps its pixel ratio, and does not run a continuous animation loop. The project visuals without supplied screenshots are explicitly labeled as illustrations; Boston's model-comparison image is an actual project output.
+The crossed-arm GLB is preloaded from the document head and its cached request is parsed by the dynamically imported Three.js viewer. The viewer supports pointer/touch and keyboard rotation, caps its pixel ratio, and does not run a continuous animation loop. When the model is ready, the point-cloud loader stops and fades out over 400 ms; reduced-motion preferences are respected. Project visuals without supplied screenshots are explicitly labeled as illustrations; Boston's model-comparison image is an actual project output.
 
 ## Run locally
 

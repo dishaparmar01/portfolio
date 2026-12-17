@@ -77,10 +77,12 @@ function createSilhouette() {
   }))
 }
 
-function ParticleLoader() {
+function ParticleLoader({ active = true }) {
   const canvasRef = useRef(null)
 
   useEffect(() => {
+    if (!active) return undefined
+
     const canvas = canvasRef.current
     const context = canvas?.getContext('2d')
     if (!canvas || !context) return undefined
@@ -180,7 +182,7 @@ function ParticleLoader() {
       }
       window.cancelAnimationFrame(animationFrame)
     }
-  }, [])
+  }, [active])
 
   return <canvas ref={canvasRef} className="model-particle-canvas" aria-hidden="true" />
 }
