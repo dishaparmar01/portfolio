@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import ModelViewer from './ModelViewer'
 import ParticleField from './ParticleField'
+import { fetchPortfolioContent } from './portfolioData'
 
 const assetUrl = path => `${import.meta.env.BASE_URL}${path}`
 
@@ -17,6 +18,7 @@ const navItems = [
 
 const projects = [
   {
+    slug: 'savereason',
     title: 'SaveReason',
     type: 'Team hackathon · Chrome extension prototype',
     summary: 'A prototype for remembering why a webpage was saved, combining page context with a note from the person saving it.',
@@ -30,6 +32,7 @@ const projects = [
     visual: 'save',
   },
   {
+    slug: 'boston-house-price-prediction',
     title: 'Boston House Price Prediction',
     type: 'Machine learning · Educational project',
     summary: 'A regression workflow comparing three models and visualizing their performance on the historical Boston Housing dataset.',
@@ -42,8 +45,10 @@ const projects = [
     href: 'https://github.com/dishaparmar01/ShadowFox/tree/main/Beginner/boston_house_price_prediction',
     image: 'assets/boston-model-comparison.png',
     imageAlt: 'Actual model performance comparison plot from the Boston Housing project.',
+    imageCaption: 'Actual project output · model comparison plot',
   },
   {
+    slug: 'store-sales-profit-analysis',
     title: 'Store Sales & Profit Analysis',
     type: 'Data analytics · Streamlit dashboard',
     summary: 'An interactive Superstore analysis for exploring sales, profitability, product categories, customers, and filtered transaction data.',
@@ -57,6 +62,7 @@ const projects = [
     visual: 'sales',
   },
   {
+    slug: 'online-food-delivery-customer-analytics',
     title: 'Online Food Delivery Customer Analytics',
     type: 'Data analytics · Notebook and report',
     summary: 'An analysis of Bengaluru online-food-delivery survey data, including data cleaning, exploratory analysis, and model comparison.',
@@ -73,16 +79,25 @@ const projects = [
 
 const experiences = [
   {
+    slug: 'shadowfox-machine-learning-internship',
     period: 'NOV 1–30, 2026 · COMPLETED',
     role: 'Machine Learning Engineer Intern',
     organization: 'ShadowFox · Virtual',
     description: 'Completed a one-month virtual internship with beginner and intermediate machine-learning tasks.',
   },
   {
+    slug: 'eduskills-ai-ml-internship',
     period: 'COMPLETED',
     role: 'AI/ML Internship Program',
     organization: 'EduSkills',
     description: 'Completed the AI/ML program recorded on my resume.',
+  },
+  {
+    slug: 'ibm-data-analysis-internship',
+    period: 'AUG 17–SEP 30, 2026 · COMPLETED',
+    role: 'IBM Data Analysis Internship',
+    organization: 'IBM SkillsBuild · AICTE · BharatCares',
+    description: 'Completed the six-week IBM SkillsBuild Data Analytics with AI Internship Program.',
   },
 ]
 
@@ -104,12 +119,66 @@ const certificates = [
   ['ArcFest Participation', 'ICA Sunstone · SAGE University', 'arcfest_participation.pdf', 'arcfest-participation-preview.jpg'],
 ]
 
+const defaultEducation = [{
+  slug: 'sage-university-btech-ai-ml',
+  period: 'UNDERGRADUATE · EXPECTED JULY 2029',
+  degree: 'Bachelor of Technology',
+  specialization: 'Artificial Intelligence & Machine Learning',
+  institution: 'Sage University',
+  location: 'Indore, Madhya Pradesh',
+  progress: 'THIRD SEMESTER COMPLETED',
+  cgpa: '7.68',
+  scale: '10 CGPA',
+}]
+
+const defaultSiteCopy = {
+  name: 'Disha Parmar',
+  hero_eyebrow: 'AI / ML · DATA · NLP',
+  professional_identity: 'AI & Machine Learning Student · Sage University',
+  hero_headline_top: 'Curiosity,',
+  hero_headline_bottom: 'put to work.',
+  hero_lede: 'Welcome to my learning space. I’m building a foundation in data analysis, machine learning, and NLP—and exploring how to turn real questions into practical tools.',
+  introduction_location: 'Indore, India',
+  introduction_headline_line_1: 'A curious mind,',
+  introduction_headline_line_2: 'learning to build',
+  introduction_headline_line_3: 'for the real world.',
+  introduction_paragraphs: [
+    'I’m a B.Tech student specializing in Artificial Intelligence and Machine Learning at Sage University in Indore. I’ve completed my third semester with a CGPA of 7.68/10 and expect to graduate in July 2029.',
+    'I’m learning to make data useful through Python, analysis, regression, Random Forest, and foundational NLP. I’m especially interested in applied machine learning, natural language processing, and generative AI.',
+    'My goal is to grow into a practitioner who can turn careful analysis and intelligent tools into useful, responsible solutions.',
+  ],
+  interests: ['Applied machine learning', 'Data analysis', 'NLP', 'Generative AI'],
+  experience_intro: 'Early experience, honest scope: completed programs and the work documented in my resume.',
+  experience_note: 'a SkillNexis internship offer, not yet started. It is not presented here as completed experience.',
+  projects_intro: 'Four genuine projects, with the work, evidence, and limitations shown as they are.',
+  skills_intro: 'Explore the periodic-table view by category. These represent areas I have studied or used in my projects.',
+  education_intro: 'Current studies and progress, based on my latest resume.',
+  certifications_intro: 'Certificates and participation records retained from the provided project materials.',
+  contact_headline_line_1: 'Have a problem',
+  contact_headline_line_2: 'worth exploring?',
+  contact_description: 'I’m open to learning opportunities, collaborations, and conversations about AI/ML and data science.',
+  email: 'disha.parmar.ai@gmail.com',
+  linkedin_url: 'https://www.linkedin.com/in/disha-parmar-8866aa380',
+  linkedin_label: '/disha-parmar-8866aa380',
+  github_url: 'https://github.com/dishaparmar01',
+  github_label: '/dishaparmar01',
+}
+
+const defaultPortfolioData = {
+  experiences,
+  projects,
+  skills: elements,
+  education: defaultEducation,
+  certificates,
+  site: defaultSiteCopy,
+}
+
 function ProjectArtwork({ project }) {
   if (project.image) {
     return (
       <figure className="project-art project-art--plot">
         <img src={assetUrl(project.image)} alt={project.imageAlt} loading="lazy" decoding="async" />
-        <figcaption>Actual project output · model comparison plot</figcaption>
+        <figcaption>{project.imageCaption || 'Project image'}</figcaption>
       </figure>
     )
   }
@@ -170,6 +239,33 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [active, setActive] = useState('Introduction')
   const [filter, setFilter] = useState('All')
+  const hasSupabaseConfig = Boolean(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY)
+  const [portfolioData, setPortfolioData] = useState(defaultPortfolioData)
+  const [dataStatus, setDataStatus] = useState(hasSupabaseConfig ? 'loading' : 'local')
+
+  useEffect(() => {
+    if (!hasSupabaseConfig) return undefined
+
+    let activeRequest = true
+    fetchPortfolioContent()
+      .then(data => {
+        if (!activeRequest) return
+        if (!data) {
+          setDataStatus('fallback')
+          return
+        }
+        setPortfolioData(data)
+        setDataStatus('remote')
+      })
+      .catch(error => {
+        console.error('Unable to load portfolio updates; keeping the saved content visible.', error)
+        if (activeRequest) setDataStatus('fallback')
+      })
+
+    return () => {
+      activeRequest = false
+    }
+  }, [hasSupabaseConfig])
 
   useEffect(() => {
     const observer = new IntersectionObserver(entries => {
@@ -212,7 +308,8 @@ function App() {
     setMenuOpen(false)
   }
 
-  const filteredElements = filter === 'All' ? elements : elements.filter(el => el[2] === filter)
+  const { experiences: experienceItems, projects: projectItems, skills, education, certificates: certificateItems, site } = portfolioData
+  const filteredElements = filter === 'All' ? skills : skills.filter(el => el[2] === filter)
   const reveal = reduceMotion ? {} : {
     initial: { opacity: 0, y: 24 },
     whileInView: { opacity: 1, y: 0 },
@@ -238,6 +335,8 @@ function App() {
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
+      {dataStatus === 'loading' && <span className="model-live-region" role="status" aria-live="polite">Loading portfolio updates. Saved content remains available.</span>}
+      {dataStatus === 'fallback' && <span className="model-live-region" role="status" aria-live="polite">Showing saved portfolio content because updates could not be loaded.</span>}
       <header className="topbar">
         <button className="wordmark" onClick={() => goTo('top', 'Introduction')} aria-label="Back to top">
           <span>DP</span><b>DISHA<br />PARMAR</b>
@@ -256,10 +355,10 @@ function App() {
           <div className="hero-spotlight" aria-hidden="true" />
           <ParticleField reducedMotion={reduceMotion} />
           <motion.div className="hero-copy" initial={reduceMotion ? false : { opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: [0.2, 0.65, 0.25, 1] }}>
-            <p className="eyebrow"><span /> AI / ML · DATA · NLP</p>
-            <p className="hero-name">Disha Parmar <span>AI &amp; Machine Learning Student · Sage University</span></p>
-            <motion.h1 initial={reduceMotion ? false : { opacity: 0, y: 25 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.12, ease: [0.2, 0.65, 0.25, 1] }}>Curiosity,<br /><em>put to work.</em></motion.h1>
-            <p className="hero-lede">Welcome to my learning space. I’m building a foundation in data analysis, machine learning, and NLP—and exploring how to turn real questions into practical tools.</p>
+            <p className="eyebrow"><span /> {site.hero_eyebrow}</p>
+            <p className="hero-name">{site.name} <span>{site.professional_identity}</span></p>
+            <motion.h1 initial={reduceMotion ? false : { opacity: 0, y: 25 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.12, ease: [0.2, 0.65, 0.25, 1] }}>{site.hero_headline_top}<br /><em>{site.hero_headline_bottom}</em></motion.h1>
+            <p className="hero-lede">{site.hero_lede}</p>
             <div className="hero-actions">
               <button className="primary" onClick={() => goTo('projects', 'Projects')}>Explore projects <span>↗</span></button>
               <button className="text-button" onClick={() => goTo('introduction', 'Introduction')}>Meet me</button>
@@ -281,16 +380,14 @@ function App() {
               <img src={assetUrl('assets/disha-profile.jpeg')} alt="Portrait of Disha Parmar" loading="lazy" decoding="async" />
               <span className="intro-photo-index">D / 01</span>
             </div>
-            <p className="intro-photo-caption">Disha Parmar <span>· Indore, India</span></p>
+            <p className="intro-photo-caption">{site.name} <span>· {site.introduction_location}</span></p>
           </motion.div>
           <motion.div className="intro-copy" {...reveal}>
             <p className="section-index">01 / INTRODUCTION</p>
-            <h2>A curious mind,<br />learning to build<br /><em>for the real world.</em></h2>
-            <p>I’m a B.Tech student specializing in Artificial Intelligence and Machine Learning at Sage University in Indore. I’ve completed my third semester with a CGPA of 7.68/10 and expect to graduate in July 2029.</p>
-            <p>I’m learning to make data useful through Python, analysis, regression, Random Forest, and foundational NLP. I’m especially interested in applied machine learning, natural language processing, and generative AI.</p>
-            <p>My goal is to grow into a practitioner who can turn careful analysis and intelligent tools into useful, responsible solutions.</p>
+            <h2>{site.introduction_headline_line_1}<br />{site.introduction_headline_line_2}<br /><em>{site.introduction_headline_line_3}</em></h2>
+            {site.introduction_paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
             <div className="interest-list" aria-label="Areas of interest">
-              <span>Applied machine learning</span><span>Data analysis</span><span>NLP</span><span>Generative AI</span>
+              {site.interests.map(interest => <span key={interest}>{interest}</span>)}
             </div>
           </motion.div>
         </section>
@@ -298,11 +395,11 @@ function App() {
         <section className="experience-section section-pad" id="experience" data-nav="Experience">
           <motion.div className="section-heading" {...reveal}>
             <div><p className="section-index">02 / EXPERIENCE</p><h2>Learning through<br />hands-on work.</h2></div>
-            <p>Early experience, honest scope: completed programs and the work documented in my resume.</p>
+            <p>{site.experience_intro}</p>
           </motion.div>
           <div className="experience-list">
-            {experiences.map((item, index) => (
-              <motion.article className="experience-card" key={item.organization} {...reveal}>
+            {experienceItems.map((item, index) => (
+              <motion.article className="experience-card" key={item.slug || item.organization} {...reveal}>
                 <span className="experience-number">0{index + 1}</span>
                 <div className="experience-main">
                   <p>{item.period}</p>
@@ -313,17 +410,17 @@ function App() {
               </motion.article>
             ))}
           </div>
-          <p className="experience-note"><strong>Also on my resume:</strong> a SkillNexis internship offer, not yet started. It is not presented here as completed experience.</p>
+          <p className="experience-note"><strong>Also on my resume:</strong> {site.experience_note}</p>
         </section>
 
         <section className="projects-section section-pad" id="projects" data-nav="Projects">
           <motion.div className="section-heading" {...reveal}>
             <div><p className="section-index">03 / PROJECTS</p><h2>Questions turned<br />into working studies.</h2></div>
-            <p>Four genuine projects, with the work, evidence, and limitations shown as they are.</p>
+            <p>{site.projects_intro}</p>
           </motion.div>
           <div className="project-showcase">
-            {projects.map((project, index) => (
-              <motion.article className="project-card" key={project.title} {...reveal}>
+            {projectItems.map((project, index) => (
+              <motion.article className="project-card" key={project.slug || project.title} {...reveal}>
                 <ProjectArtwork project={project} />
                 <div className="project-copy">
                   <p className="project-type"><span>0{index + 1}</span>{project.type}</p>
@@ -349,7 +446,7 @@ function App() {
         <section className="technology section-pad" id="skills" data-nav="Skills">
           <motion.div className="section-heading" {...reveal}>
             <div><p className="section-index">04 / SKILLS</p><h2>The tools in my<br />learning system.</h2></div>
-            <p>Explore the periodic-table view by category. These represent areas I have studied or used in my projects.</p>
+            <p>{site.skills_intro}</p>
           </motion.div>
           <div className="periodic-shell">
             <div className="filters" role="group" aria-label="Filter technologies">
@@ -370,27 +467,27 @@ function App() {
         <section className="education-section section-pad" id="education" data-nav="Education">
           <motion.div className="section-heading" {...reveal}>
             <div><p className="section-index">05 / EDUCATION</p><h2>Building the<br />foundations.</h2></div>
-            <p>Current studies and progress, based on my latest resume.</p>
+            <p>{site.education_intro}</p>
           </motion.div>
-          <motion.article className="education-card" {...reveal}>
+          {education.map(item => <motion.article className="education-card" key={item.slug || item.degree} {...reveal}>
             <div className="education-mark" aria-hidden="true">AI<br /><span>ML</span></div>
             <div className="education-copy">
-              <p>UNDERGRADUATE · EXPECTED JULY 2029</p>
-              <h3>Bachelor of Technology</h3>
-              <h4>Artificial Intelligence &amp; Machine Learning</h4>
-              <span>Sage University · Indore, Madhya Pradesh</span>
+              <p>{item.period}</p>
+              <h3>{item.degree}</h3>
+              <h4>{item.specialization}</h4>
+              <span>{item.institution} · {item.location}</span>
             </div>
-            <div className="education-result"><span>THIRD SEMESTER COMPLETED</span><strong>7.68 <small>/ 10 CGPA</small></strong></div>
-          </motion.article>
+            <div className="education-result"><span>{item.progress}</span><strong>{item.cgpa} <small>/ {item.scale}</small></strong></div>
+          </motion.article>)}
         </section>
 
         <section className="credentials section-pad" id="certifications" data-nav="Certifications">
           <motion.div className="section-heading" {...reveal}>
             <div><p className="section-index">06 / CERTIFICATIONS</p><h2>Learning,<br />documented.</h2></div>
-            <p>Certificates and participation records retained from the provided project materials.</p>
+            <p>{site.certifications_intro}</p>
           </motion.div>
           <div className="certificate-grid">
-            {certificates.map(([title, org, pdf, image]) => (
+            {certificateItems.map(([title, org, pdf, image]) => (
               <motion.article className="certificate-card" key={title} {...reveal}>
                 <div className="certificate-image"><img src={assetUrl(`certificates/${image}`)} alt={`Preview of ${title} certificate`} loading="lazy" decoding="async" /></div>
                 <div><p>{org}</p><h3>{title}</h3><a href={assetUrl(`certificates/${encodeURI(pdf)}`)} target="_blank" rel="noopener noreferrer">View document ↗</a></div>
@@ -402,13 +499,13 @@ function App() {
         <section className="contact section-pad" id="contact" data-nav="Contact">
           <motion.div {...reveal}>
             <p className="section-index">07 / CONTACT</p>
-            <h2>Have a problem<br />worth exploring?</h2>
-            <p>I’m open to learning opportunities, collaborations, and conversations about AI/ML and data science.</p>
+            <h2>{site.contact_headline_line_1}<br />{site.contact_headline_line_2}</h2>
+            <p>{site.contact_description}</p>
           </motion.div>
           <div className="contact-links">
-            <a href="mailto:disha.parmar.ai@gmail.com"><span>Email</span><strong>disha.parmar.ai@gmail.com</strong><i>↗</i></a>
-            <a href="https://www.linkedin.com/in/disha-parmar-8866aa380" target="_blank" rel="noopener noreferrer"><span>LinkedIn</span><strong>/disha-parmar-8866aa380</strong><i>↗</i></a>
-            <a href="https://github.com/dishaparmar01" target="_blank" rel="noopener noreferrer"><span>GitHub</span><strong>/dishaparmar01</strong><i>↗</i></a>
+            <a href={`mailto:${site.email}`}><span>Email</span><strong>{site.email}</strong><i>↗</i></a>
+            <a href={site.linkedin_url} target="_blank" rel="noopener noreferrer"><span>LinkedIn</span><strong>{site.linkedin_label}</strong><i>↗</i></a>
+            <a href={site.github_url} target="_blank" rel="noopener noreferrer"><span>GitHub</span><strong>{site.github_label}</strong><i>↗</i></a>
           </div>
         </section>
       </main>

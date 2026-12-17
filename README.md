@@ -1,34 +1,32 @@
 # Disha Parmar | AI & Machine Learning Portfolio
 
-The current portfolio is a responsive React 19 and Vite application in `portfolio/`. It presents Disha's verified introduction, experience, four projects, periodic-table skills, education, certificates, and contact links. The hero uses the supplied crossed-arm GLB; the separate introduction uses her original portrait.
+The public portfolio is a responsive React 19 and Vite application in `portfolio/`. The page keeps its existing visual design and reads published content from Supabase when configured; its bundled content remains available immediately as a fallback.
 
 ## Run locally
 
-```bash
+```powershell
 cd portfolio
 npm ci
+Copy-Item .env.example .env.local
 npm run dev
 ```
 
-Open the local address printed by Vite (normally `http://localhost:5173`).
+Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `.env.local` to enable database reads. Leave them empty to run with the bundled portfolio content. The anon/publishable key is intended for browser use; table access is restricted by the included row-level security policies.
 
-## Production build
+## Supabase setup
 
-```bash
-cd portfolio
-npm run build
-npm run preview
-```
+1. Create a Supabase project.
+2. Run [`supabase/migrations/20261217000000_portfolio_content.sql`](supabase/migrations/20261217000000_portfolio_content.sql) in the Supabase SQL Editor. It creates the content table and RLS policies and seeds the current portfolio content without overwriting existing rows.
+3. Create an Auth user for the administrator and set its **app metadata** to `{"role":"portfolio_admin"}` in the Supabase Dashboard. Do not put this role in user-editable metadata.
+4. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in your local `.env.local`.
+5. To enable public reads on GitHub Pages, add those same names as repository **Actions variables**. The deployment workflow passes them to Vite at build time. The site continues to work with local content when the variables are not configured.
 
-The build is written to `portfolio/dist/` and does not require environment variables.
+## Private Streamlit CMS
+
+The separate dashboard is in [`cms/`](cms/). Follow [`cms/README.md`](cms/README.md) to run locally or deploy `cms/app.py` to Streamlit Community Cloud. Configure only the Supabase URL and anon/publishable key in Streamlit secrets; do not use a service-role key. Auth plus RLS restrict content writes to the designated administrator.
 
 ## GitHub Pages
 
-The existing workflow at `.github/workflows/deploy-pages.yml` builds the Vite application and publishes only `portfolio/dist/`. A push to `main` or a manual workflow run deploys the site. The project-site URL is <https://dishaparmar01.github.io/portfolio/>.
+The workflow at `.github/workflows/deploy-pages.yml` builds the Vite application and publishes only `portfolio/dist/`. A push to `main` or a manual workflow run deploys the project site at <https://dishaparmar01.github.io/portfolio/>.
 
-## Repository notes
-
-- The current application source is in `portfolio/src/`; public assets are in `portfolio/public/`.
-- The original asset and certificate copies in `portfolio/assets/` and `portfolio/certificates/` are retained. The deployed copies are under `portfolio/public/`.
-- The historical `portfolio/v1/` through `portfolio/v4/` prototypes and their legacy scripts/styles are not included in the live Pages build. They are retained for history and are not authoritative for current portfolio details.
-- See [`portfolio/README.md`](portfolio/README.md) for the application structure and implementation details.
+See [`portfolio/README.md`](portfolio/README.md) for application structure and implementation details.
