@@ -1,0 +1,8 @@
+[functions.public-active-resume]
+verify_jwt = false
+
+[functions.public-certificate-document]
+verify_jwt = false
+
+[functions.public-journey-document]
+verify_jwt = false

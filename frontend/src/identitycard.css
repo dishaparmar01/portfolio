@@ -1,0 +1,473 @@
+/* ==========================================================================
+   IdentityCard.css
+   Everything is sized in em. The component sets font-size on .idc-stage
+   (1em = 1/23.2 of the card width), so the whole badge scales as one object.
+   ========================================================================== */
+
+.idc-stage {
+  --idc-accent: #bff03a;
+  --idc-on-accent: #0b1004;
+  --idc-ink: #f3f5ef;
+
+  position: absolute;
+  inset: 0;
+  z-index: var(--idc-z, 3);
+  overflow: visible;           /* the hero clips; the card is clamped to the hero in JS */
+  pointer-events: none;        /* hero text underneath stays clickable */
+  font-size: 10px;
+  font-family: var(--idc-font, inherit);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- Lanyard ribbon (SVG, redrawn every frame) ---------- */
+
+.idc-ribbon {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.idc-ribbon-body {
+  fill: #0c0c0d;
+  stroke: rgba(255, 255, 255, 0.09);   /* hemmed edge highlight */
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+
+.idc-ribbon-sheen {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.045);  /* soft light running down the fabric */
+  stroke-width: 7;
+  stroke-linecap: butt;
+}
+
+/* ---------- Swinging group (pivot = swivel ring) ---------- */
+
+.idc-swing {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.idc-loop,
+.idc-joint-art {
+  position: absolute;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 0.2em 0.25em rgba(0, 0, 0, 0.55));
+}
+
+.idc-loop {
+  left: -1.5em;
+  top: -0.3em;
+  width: 3em;
+  height: 4em;
+  z-index: 2;
+}
+
+.idc-joint {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: 4;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.idc-joint-art {
+  left: -2em;
+  top: -0.4em;
+  width: 4em;
+  height: 4em;
+}
+
+/* ---------- Interaction surface ---------- */
+
+.idc-hit {
+  position: absolute;
+  left: -11.6em;
+  top: 1.2em;
+  width: 23.2em;
+  height: 36.7em;
+  perspective: 90em;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: pan-y;            /* vertical page scroll still works on touch */
+  border-radius: 1.6em;
+  outline: none;
+  -webkit-touch-callout: none;
+}
+
+.idc-stage[data-dragging="true"] .idc-hit {
+  cursor: grabbing;
+}
+
+.idc-hit:focus-visible {
+  outline: 0.25em solid var(--idc-accent);
+  outline-offset: 0.5em;
+}
+
+.idc-tilt {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+  --idc-gx: 50%;
+}
+
+/* ---------- Flip ---------- */
+
+.idc-card {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.9s cubic-bezier(0.3, 1.18, 0.4, 1);
+}
+
+.idc-card[data-flipped="true"] {
+  transform: rotateY(180deg);
+}
+
+.idc-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 1.6em;
+  overflow: hidden;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  box-shadow:
+    0 2.4em 3.4em -1.4em rgba(0, 0, 0, 0.65),
+    0 0.4em 1.2em rgba(0, 0, 0, 0.35),
+    inset 0 0 0 0.1em rgba(255, 255, 255, 0.09);
+}
+
+.idc-back {
+  transform: rotateY(180deg);
+}
+
+/* Paper-fine grain */
+.idc-face::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.1;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Specular sweep, driven by the swing/tilt angle from JS */
+.idc-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(
+    112deg,
+    transparent calc(var(--idc-gx) - 22%),
+    rgba(255, 255, 255, 0.12) var(--idc-gx),
+    transparent calc(var(--idc-gx) + 22%)
+  );
+}
+
+.idc-face > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Punched lanyard slot */
+.idc-face > .idc-slot {
+  position: absolute;
+  top: 1.25em;
+  left: 50%;
+  width: 4.6em;
+  height: 0.9em;
+  margin-left: -2.3em;
+  border-radius: 0.45em;
+  background: #050605;
+  box-shadow:
+    inset 0 0.12em 0.2em rgba(0, 0, 0, 0.9),
+    0 0.06em 0 rgba(255, 255, 255, 0.12);
+  z-index: 2;
+}
+
+/* ==========================================================================
+   FRONT
+   ========================================================================== */
+
+.idc-front {
+  color: var(--idc-ink);
+  background:
+    radial-gradient(120% 70% at 15% 0%, #20251c 0%, rgba(32, 37, 28, 0) 60%),
+    linear-gradient(170deg, #151813 0%, #0d0f0c 100%);
+}
+
+.idc-head {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  padding: 3.5em 2em 0;
+}
+
+.idc-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.2em;
+  height: 2.2em;
+  border-radius: 0.6em;
+  background: var(--idc-accent);
+  color: var(--idc-on-accent);
+  font-size: 1.15em;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.idc-org {
+  min-width: 0;
+  font-size: 1.2em;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1.2;
+  color: rgba(243, 245, 239, 0.88);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.idc-photo {
+  align-self: center;
+  flex: 1 1 0;
+  min-height: 9em;
+  max-height: 17em;
+  aspect-ratio: 1 / 1;
+  margin: 1.5em 0 1.5em;
+  border-radius: 1.5em;
+  overflow: hidden;
+  background: linear-gradient(145deg, #232820, #11130f);
+  outline: 0.16em solid var(--idc-accent);
+  outline-offset: 0.4em;
+  display: grid;
+  place-items: center;
+}
+
+.idc-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.idc-initials {
+  font-size: 5.4em;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--idc-accent);
+}
+
+.idc-info {
+  padding: 0 1.8em;
+  text-align: center;
+}
+
+.idc-name {
+  margin: 0;
+  font-size: 2.25em;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  text-wrap: balance;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.idc-role {
+  margin: 0.5em 0 0;
+  font-size: 1.3em;
+  font-weight: 500;
+  line-height: 1.25;
+  color: rgba(243, 245, 239, 0.62);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.idc-details {
+  list-style: none;
+  margin: 0.9em 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.25em;
+  font-size: 1.1em;
+  color: rgba(243, 245, 239, 0.5);
+}
+
+.idc-details li {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.idc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+  padding: 1.4em 2em 2.2em;
+}
+
+.idc-barcode {
+  flex: none;
+  width: 9.4em;
+  height: 1.9em;
+  fill: rgba(243, 245, 239, 0.72);
+  display: block;
+}
+
+.idc-foot-text {
+  min-width: 0;
+  font-size: 1.05em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: rgba(243, 245, 239, 0.5);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Colour-coded edge, like a staff badge */
+.idc-face > .idc-stripe {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0.7em;
+  background: var(--idc-accent);
+  z-index: 2;
+}
+
+/* ==========================================================================
+   BACK
+   ========================================================================== */
+
+.idc-back {
+  color: var(--idc-on-accent);
+  background-color: var(--idc-accent);
+  background-image: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--idc-accent) 88%, white) 0%,
+    var(--idc-accent) 42%,
+    color-mix(in srgb, var(--idc-accent) 80%, black) 100%
+  );
+}
+
+.idc-mag {
+  height: 3.4em;
+  margin-top: 3.7em;
+  background: linear-gradient(180deg, #151813, #0b0d09);
+  box-shadow: inset 0 0.1em 0.2em rgba(255, 255, 255, 0.08);
+}
+
+.idc-qwrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 1.4em 2.2em 0;
+  overflow: hidden;
+}
+
+.idc-qmark {
+  flex: none;
+  width: 3em;
+  height: 2.25em;
+  margin-bottom: 1em;
+  fill: var(--idc-on-accent);
+  opacity: 0.9;
+}
+
+.idc-quote {
+  margin: 0;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.28;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.idc-author {
+  margin: 1.1em 0 0;
+  font-size: 1.25em;
+  font-weight: 600;
+  opacity: 0.78;
+}
+
+.idc-tagline {
+  margin: 0;
+  padding: 1.2em 2.2em 2.4em;
+  font-size: 1.15em;
+  font-weight: 500;
+  line-height: 1.3;
+  opacity: 0.7;
+}
+
+.idc-tagline::before {
+  content: "";
+  display: block;
+  width: 3em;
+  height: 0.16em;
+  margin-bottom: 1em;
+  background: currentColor;
+  opacity: 0.5;
+  border-radius: 1em;
+}
+
+/* ---------- Utilities ---------- */
+
+.idc-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Reduced motion: no swing, no drag, instant flip ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .idc-card {
+    transition: none;
+  }
+  .idc-hit {
+    cursor: pointer;
+  }
+}
