@@ -29,7 +29,7 @@ export default defineConfig(({ mode }) => {
   if (model.error) console.warn(`[active-model] ${model.error}`)
 
   return {
-    base: process.env.GITHUB_ACTIONS === 'true' ? '/portfolio/' : '/',
+    base:'/',
     plugins: [react(), activeModelPlugin(model)],
   }
 })
